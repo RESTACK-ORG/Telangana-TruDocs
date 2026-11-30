@@ -10,12 +10,14 @@ How the page works, read from its own JavaScript on 30 Nov 2026:
 - The captcha image is GET captchaKnowYourSro?rand_number=<random>, bound to the session's cookies.
 - The page checks the typed captcha with GET checkcaptchaforRegDocDetail?captcha=<enc(captcha)>.
   The answer reads "<enc(result)>#<token>--NotDoEncry" (or "--DoEncry"). The token must be the
-  page's own; the result decrypts to "true", "false" or "error".
+  page's own `var uuid`, which changes with every page load (found by the first live search:
+  a token copied from one load matches no other), so it is read from the page that opened the
+  session. The result decrypts to "true", "false" or "error".
 - Then POST getDocDataInfo {DocNo, ryear, SRO, captcha: enc(captcha)}. "1" means no such document;
   anything else is the result's HTML. If its hidden capflag2 equals the page's capflag, the
   portal refused the search ("Something went wrong").
 - enc() is AES-128-CBC with the site's fixed key and IV, the same as Land Details: the key
-  decrypts this page's token to 8682403414347625 and its capflag to RDDETAILCAPCHA.
+  decrypts the page's token (a 16-digit number) and its capflag (RDDETAILCAPCHA).
 
 The visitor types the captcha (trudocs-state SKILL.md §7): the first call opens a portal session and
 returns its captcha image; the second sends the answer on that same session, once.
@@ -47,7 +49,7 @@ TITLE = "Registered Document"  # the tool's name, on its PDFs' front page
 SOURCE = "Bhu Bharati, the Telangana land records portal (bhubharati.telangana.gov.in)"
 
 _throttle = bhu_bharati_throttle
-_TOKEN = "buG+8DsrmzLgGLvHhQE/VegX2afC6/uphoOOAxRY4QA="  # the page's own, sent back with each check
+_TOKEN_RE = re.compile(r'var\s+uuid\s*=\s*"([^"]+)"')  # the page's own check token, new on every load
 
 WRONG_CAPTCHA = "That doesn't match the picture. Here's a new one: please try again."
 CAPTCHA_EXPIRED = "The picture has expired. Here's a new one: please try again."
@@ -150,12 +152,16 @@ def start_session() -> dict:
     mime = _image_mime(image)
     if not mime:
         raise PortalError(PORTAL_DOWN, "the captcha reply was not an image")
-    session_id = _sessions.put({"cookies": cookies, "capflag": _hidden(page, "capflag")})
+    token = _TOKEN_RE.search(page)
+    if not token:
+        raise PortalError(PORTAL_DOWN, "no check token on the page")
+    session_id = _sessions.put({"cookies": cookies, "capflag": _hidden(page, "capflag"), "token": token.group(1)})
     return {"session_id": session_id, "captcha_b64": base64.b64encode(image).decode("ascii"), "captcha_mime": mime}
 
 
-def _captcha_verdict(reply: str) -> str:
-    """'true', 'false' or 'error' from the portal's captcha check, as its page reads it."""
+def _captcha_verdict(reply: str, token: str) -> str:
+    """'true', 'false' or 'error' from the portal's captcha check, as its page reads it: the
+    reply must carry the token of the page that opened this session."""
     try:
         text = json.loads(reply)
     except ValueError:
@@ -164,7 +170,7 @@ def _captcha_verdict(reply: str) -> str:
         return "error"
     answer, _, mode = text.rpartition("--")
     parts = answer.split("#")
-    if mode not in ("NotDoEncry", "DoEncry") or len(parts) < 2 or parts[1] != _TOKEN:
+    if mode not in ("NotDoEncry", "DoEncry") or len(parts) < 2 or parts[1] != token:
         return "error"
     return _dec(parts[0]) or "error"
 
@@ -183,7 +189,8 @@ def fetch_document(*, session_id: str, captcha: str, office_id: str, doc_no: str
 
     secret = _enc(captcha)
     with _client(cookies=session["cookies"]) as client:
-        verdict = _captcha_verdict(_call(client, "GET", "/checkcaptchaforRegDocDetail", params={"captcha": secret}).text)
+        reply = _call(client, "GET", "/checkcaptchaforRegDocDetail", params={"captcha": secret}).text
+        verdict = _captcha_verdict(reply, session["token"])
         if verdict == "false":
             raise PortalError(WRONG_CAPTCHA, "the portal said the captcha was wrong")
         if verdict != "true":

@@ -31,7 +31,10 @@ def _raises(user_message, fn, *args, **kwargs):
     assert info.value.user_message == user_message
 
 
-def _verdict_reply(word: str, token: str = client._TOKEN, mode: str = "NotDoEncry") -> str:
+TOKEN = "PAGETOKEN1+abc="  # a made-up page token; a real one changes with every page load
+
+
+def _verdict_reply(word: str, token: str = TOKEN, mode: str = "NotDoEncry") -> str:
     return f'"{client._enc(word)}#{token}--{mode}"'  # the portal answers a JSON string
 
 
@@ -68,10 +71,14 @@ def test_a_reply_with_no_record_is_the_portals_fault():
 # ---------- the captcha check, read as the page reads it ----------
 
 def test_captcha_verdicts():
-    assert client._captcha_verdict(_verdict_reply("true")) == "true"
-    assert client._captcha_verdict(_verdict_reply("false", mode="DoEncry")) == "false"
-    assert client._captcha_verdict(_verdict_reply("true", token="someone else's")) == "error"
-    assert client._captcha_verdict("<html>error page</html>") == "error"
+    assert client._captcha_verdict(_verdict_reply("true"), TOKEN) == "true"
+    assert client._captcha_verdict(_verdict_reply("false", mode="DoEncry"), TOKEN) == "false"
+    assert client._captcha_verdict("<html>error page</html>", TOKEN) == "error"
+
+
+def test_a_check_with_another_page_loads_token_is_not_accepted():
+    """The token changes with every page load: one copied from another load must not pass."""
+    assert client._captcha_verdict(_verdict_reply("true", token="OTHERLOAD9+xyz="), TOKEN) == "error"
 
 
 # ---------- the session, against a fake portal ----------
@@ -87,7 +94,8 @@ def portal(monkeypatch):
         return httpx.Response(200, content=body if isinstance(body, bytes) else body.encode())
 
     monkeypatch.setattr(client, "_call", call)
-    answers["/RegDocumentDetails"] = '<input type="hidden" name="capflag" id="capflag" value="PAGEFLAG==" />'
+    answers["/RegDocumentDetails"] = ('<input type="hidden" name="capflag" id="capflag" value="PAGEFLAG==" />'
+                                      f'<script>var uuid="{TOKEN}"; var c=dec_aes(uuid);</script>')
     answers["/captchaKnowYourSro"] = GIF
     return calls, answers
 

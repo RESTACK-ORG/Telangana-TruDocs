@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
@@ -6,6 +8,7 @@ from backend.core.errors import BAD_INPUT, NOT_FOUND, PortalError
 from backend.core.tool_threads import ToolThreads
 from backend.scrapers.reg_document import client as reg_client
 
+log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/reg-document", tags=["reg-document"])
 _threads = ToolThreads()  # this tool waits on its own threads, not the whole site's
 
@@ -14,7 +17,10 @@ _STATUS = {NOT_FOUND: 404, BAD_INPUT: 400, reg_client.WRONG_CAPTCHA: 422, reg_cl
 
 
 def _http_error(exc: PortalError) -> HTTPException:
-    return HTTPException(status_code=_STATUS.get(exc.user_message, 502), detail=exc.user_message)
+    status = _STATUS.get(exc.user_message, 502)
+    if status == 502:  # the portal's side: say why in the log (the details never hold what was searched)
+        log.warning("registered document: %s", exc.detail or exc.user_message)
+    return HTTPException(status_code=status, detail=exc.user_message)
 
 
 @router.get("/districts")
