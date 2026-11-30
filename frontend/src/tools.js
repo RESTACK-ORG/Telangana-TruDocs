@@ -7,6 +7,7 @@ export const TOOL_GROUPS = [
     tools: [
       { id: 'market-value', label: 'Market Value', icon: 'ti-currency-rupee', sheet: 'Land Market Value', desc: 'Government land rates by village or locality' },
       { id: 'pattadar-passbook', label: 'Land Details', icon: 'ti-id-badge-2', sheet: 'Land Details Search', desc: 'Land status and owner from Bhu Bharati' },
+      { id: 'registered-document', label: 'Registered Document', icon: 'ti-file-certificate', sheet: 'Registered Document', desc: 'A farm-land document registered since 2020' },
       { id: 'adangal', label: 'Adangal', icon: 'ti-notebook', sheet: 'Adangal (Pahani)', desc: 'Pahani record by survey number' },
       { id: 'prohibited-lands', label: 'Prohibited Lands', icon: 'ti-ban', sheet: 'Prohibited Lands (22A)', desc: 'Section 22-A lists and orders' },
     ],

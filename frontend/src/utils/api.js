@@ -109,6 +109,18 @@ export const landSurveyPdf = (body, opts) => postPdf('/api/pattadar/pdf', body, 
 
 export const landPassbookPdf = (body, opts) => postPdf('/api/pattadar/pdf-by-passbook', body, opts)
 
+// ── Registered Document (Bhu Bharati) ───────────────────────────────────────
+
+export const loadRegDocDistricts = (opts) => getJson('/api/reg-document/districts', opts)
+
+export const loadRegDocOffices = (districtId, opts) =>
+  getJson(`/api/reg-document/offices?${new URLSearchParams({ district_id: districtId })}`, opts)
+
+// A picture and its portal session: good for one search (POST, so never a cached picture).
+export const newRegDocCaptcha = (opts) => postJson('/api/reg-document/captcha', {}, opts)
+
+export const regDocPdf = (body, opts) => postPdf('/api/reg-document/pdf', body, opts)
+
 // ── Adangal (Pahani) ─────────────────────────────────────────────────────────
 
 export const loadAdangalSurveys = (villageId, opts) =>

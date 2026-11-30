@@ -129,6 +129,17 @@ def land_details(api, a):
     return f"{len(surveys)} surveys, {len(khatas)} khatas: " + api.pdf("POST", "/api/pattadar/pdf", body)
 
 
+def registered_document(api, a):
+    """Up to the picture only: a person types it, so the search itself is checked by hand."""
+    districts = api.json("GET", "/api/reg-document/districts")
+    district = next((d for d in districts if d["label"].lower() == "rangareddy"), districts[0])
+    offices = api.json("GET", f"/api/reg-document/offices?{_q(district_id=district['value'])}")
+    picture = api.json("POST", "/api/reg-document/captcha", {})
+    if not picture.get("captcha_mime", "").startswith("image/") or not picture.get("captcha_b64"):
+        raise Fail("no security picture")
+    return f"{len(districts)} districts, {len(offices)} offices in {district['label']}; the picture loads (typed by a person)"
+
+
 def adangal(api, a):
     v = _village("adangal_hierarchy.json")
     surveys = api.json("GET", f"/api/adangal/survey-options/{v['village_id']}")
@@ -221,7 +232,8 @@ def rera(api, a):
 
 
 TOOLS = {
-    "market-value": market_value, "land-details": land_details, "adangal": adangal,
+    "market-value": market_value, "land-details": land_details, "registered-document": registered_document,
+    "adangal": adangal,
     "prohibited-lands": prohibited_lands, "survey-map": survey_map, "village-map": village_map,
     "hydra-ftl": hydra_ftl, "ghmc-mutation": ghmc_mutation, "ghmc-property-tax": ghmc_property_tax,
     "cdma-tax": cdma_tax, "building-permission": building_permission, "rera": rera,

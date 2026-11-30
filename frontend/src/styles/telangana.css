@@ -473,6 +473,31 @@ a.download-btn {
   gap: 8px;
 }
 
+/* Registered Document: the portal's security picture, with a button for a new one, above the box
+   the visitor types its characters into. */
+.captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.captcha-row img {
+  height: 50px;
+  max-width: 60%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.captcha-placeholder {
+  font-size: 13px;
+  color: var(--text-muted);
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+}
+
 /* Tool explainers (the TruDocs-ui-v3 copy from develop, components/common/ToolExplainer.jsx):
    under each tool. On desktop they sit in the form's column (the page's 52px padding, then the
    shell's 256px heading column and 64px gap), pulled up into the section's bottom padding. On

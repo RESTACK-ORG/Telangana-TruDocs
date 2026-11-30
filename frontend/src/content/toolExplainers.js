@@ -11,6 +11,15 @@ export const TOOL_EXPLAINERS = {
       'A second, unrelated search mode (passbook number + last 4 digits of Aadhaar) exists on the same portal for people who only have their physical passbook, with different required fields entirely.',
     ],
   },
+  'registered-document': {
+    name: 'Registered Document record',
+    overview: 'Since November 2020, farm land in Telangana is registered by the Tahsildar, acting as joint sub-registrar, on Dharani and now Bhu Bharati. Registered Document looks up one of those registrations by its document number, year and office.',
+    whatItShows: 'The details Bhu Bharati holds for that registered document, exactly as the portal shows them.',
+    whyHard: [
+      'These registrations are not in the Registration department\'s EC search, which also needs a login, so a farm-land transaction since 2020 has to be looked up here, one document at a time.',
+      'The portal needs the exact document number, year, district and Tahsildar office, plus a security picture, and clears the whole form after every search.',
+    ],
+  },
   adangal: {
     name: 'Adangal (Pahani) extract',
     overview: 'The Adangal, also called Pahani, is the village-level crop and cultivation register for agricultural land in Telangana, recording who cultivates a survey number and what is grown on it each season.',

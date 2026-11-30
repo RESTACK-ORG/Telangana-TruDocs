@@ -105,6 +105,16 @@ def land_details(page, scope, out):
     return expect_pdf(page, scope, out, "land-details")
 
 
+def registered_document(page, scope, out):
+    """Up to the picture: a person types it, so the search itself is checked by hand."""
+    selects = scope.locator("form select")
+    choose_first(selects.nth(0))  # district
+    choose_first(selects.nth(1))  # Tahsildar office
+    scope.locator(".captcha-row img").wait_for(timeout=WAIT)
+    shoot(page, scope, out)
+    return "form ready, the picture loaded (typed by a person, so the search is checked by hand)"
+
+
 def adangal(page, scope, out):
     village(scope)
     scope.get_by_placeholder("e.g. 123 or 5A").fill("1")
@@ -175,6 +185,7 @@ def rera(page, scope, out):
 TOOLS = [
     ("market-value", "Market Value", market_value),
     ("pattadar-passbook", "Land Details", land_details),
+    ("registered-document", "Registered Document", registered_document),
     ("adangal", "Adangal", adangal),
     ("prohibited-lands", "Prohibited Lands", prohibited_lands),
     ("survey-map", "Survey Map", survey_map),

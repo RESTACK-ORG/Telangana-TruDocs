@@ -5,6 +5,7 @@ import BottomSheet from './components/common/BottomSheet.jsx'
 import ToolExplainer from './components/common/ToolExplainer.jsx'
 import MarketValueView from './views/MarketValue/MarketValueView.jsx'
 import LandDetailsView from './views/LandDetails/LandDetailsView.jsx'
+import RegDocumentView from './views/RegDocument/RegDocumentView.jsx'
 import AdangalView from './views/Adangal/AdangalView.jsx'
 import ProhibitedLandsView from './views/ProhibitedLands/ProhibitedLandsView.jsx'
 import SurveyMapView from './views/SurveyMap/SurveyMapView.jsx'
@@ -21,6 +22,7 @@ import { MAIN_TOOL, TOOLS } from './tools.js'
 const VIEWS = {
   'market-value': MarketValueView,
   'pattadar-passbook': LandDetailsView,
+  'registered-document': RegDocumentView,
   adangal: AdangalView,
   'prohibited-lands': ProhibitedLandsView,
   'survey-map': SurveyMapView,

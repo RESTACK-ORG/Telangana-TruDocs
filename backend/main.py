@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 
 from backend.core.middleware import AccessLog, BodyLimit, PerPersonLimit
-from backend.routers import adangal, bpass, cdma_tax, ghmc, health, hydra_ftl, market_value, pattadar_passbook, prohibited_lands, rera, survey_map, village_map
+from backend.routers import adangal, bpass, cdma_tax, ghmc, health, hydra_ftl, market_value, pattadar_passbook, prohibited_lands, reg_document, rera, survey_map, village_map
 
 logger = logging.getLogger(__name__)
 # httpx logs every portal URL at INFO, and the passbook search puts the passbook number
@@ -74,6 +74,7 @@ app.include_router(cdma_tax.router)
 app.include_router(bpass.router)
 app.include_router(adangal.router)
 app.include_router(pattadar_passbook.router)
+app.include_router(reg_document.router)
 app.include_router(market_value.router)
 app.include_router(prohibited_lands.router)
 app.include_router(survey_map.router)
